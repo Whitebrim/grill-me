@@ -51,11 +51,24 @@ class Guard(unittest.TestCase):
             self.assertTrue(self.deny(tool))
         self.assertFalse(self.deny(session="b"))
 
+    def test_async_forms_are_rejected_only_during_interviews(self):
+        args = {"questions": [{"title": "Which format?", "options": ["JSON", "CSV"]}]}
+        self.assertFalse(self.deny("request_user_input_async", args))
+        self.send("UserPromptSubmit", prompt="$grill-me:interview Test")
+        for name in ("request_user_input_async", "functions.request_user_input_async", "ask_question"):
+            self.assertTrue(self.deny(name, args))
+        self.assertFalse(self.deny("request_user_input_async", args, session="other"))
+        self.send("Stop")
+        self.assertFalse(self.deny("request_user_input_async", args))
+
     def test_questions(self):
         self.send("UserPromptSubmit", prompt="/grill-me")
-        question = {"title": "Which format?", "options": ["JSON", "CSV"]}
+        question = {"id": "format", "header": "Format", "question": "Which format?",
+                    "options": [{"label": "JSON (Recommended)", "description": "Good for nested data."},
+                                {"label": "CSV", "description": "Good for flat tables."}]}
         for _ in range(100):
-            self.assertFalse(self.deny("request_user_input_async", {"questions": [question]}))
+            self.assertFalse(self.deny("request_user_input", {"questions": [question]}))
+        self.assertFalse(self.deny("mcp__message_user__request_user_input", {"questions": [question]}))
         for bad in [[], [question, question], [{}], [{"title": "Q", "options": ["", "B"]}]]:
             self.assertTrue(self.deny("request_user_input", {"questions": bad}))
         self.assertFalse(self.deny("request_user_input", {"questions": [{"question": "Q"}]}))

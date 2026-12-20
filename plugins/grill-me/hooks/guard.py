@@ -7,8 +7,10 @@ import re
 import sys
 
 START = re.compile(r"^(?:[/@$]grill-me(?::interview)?|/prompts:grill-me)(?=\s|$)", re.I)
-QUESTIONS = {"request_user_input_async", "request_user_input",
-             "mcp__message_user__request_user_input", "ask_question"}
+QUESTIONS = {"request_user_input", "mcp__message_user__request_user_input"}
+WAIT = ("Use request_user_input alone for one question with a recommendation. "
+        "Never use async questions. Wait silently for the answer. "
+        "If unavailable, ask once in the final message and end the turn.")
 
 
 def valid_question(args):
@@ -44,7 +46,7 @@ def handle(event, data):
             data.mkdir(parents=True, exist_ok=True)
             marker.write_text(turn, encoding="utf-8")
             return {"hookSpecificOutput": {"hookEventName": kind, "additionalContext":
-                    "Use $grill-me:interview. Read only. Ask one question at a time with your recommended answer."}}
+                    "Use $grill-me:interview. Read only. " + WAIT}}
     try:
         active = marker.read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -57,10 +59,13 @@ def handle(event, data):
         marker.unlink(missing_ok=True)
     elif kind == "PreToolUse":
         # hooks.json selects explicit edits and question tools only.
-        if event["tool_name"] in QUESTIONS:
+        name = event["tool_name"]
+        if name in QUESTIONS:
             if valid_question(event.get("tool_input") or {}):
                 return {}
             reason = "Ask one question. Include a recommendation and put it first if offering options."
+        elif name.endswith("request_user_input_async") or name == "ask_question":
+            reason = WAIT
         else:
             reason = "Grill-me is interviewing. Defer changes until after the interview."
         return {"hookSpecificOutput": {"hookEventName": kind, "permissionDecision": "deny",

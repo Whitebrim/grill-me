@@ -14,7 +14,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "^(apply_patch|Edit|Write|request_user_input(_async)?|ask_question|mcp__message_user__request_user_input|mcp__.+__(write|edit|delete|create|move|update|save|rename|remove|replace)(_.+)?)$",
+        "matcher": "^(apply_patch|Edit|Write|request_user_input|.*request_user_input_async|ask_question|mcp__message_user__request_user_input|mcp__.+__(write|edit|delete|create|move|update|save|rename|remove|replace)(_.+)?)$",
         "hooks": [
           {
             "type": "command",

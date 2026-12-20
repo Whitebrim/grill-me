@@ -16,6 +16,14 @@ cd grill-me
 
 Restart Codex Desktop. In **Settings → Hooks**, review and approve the three hooks from `grill-me@grill-local`. Run `python check.py` to confirm that all three report `trusted`. Codex skips hooks that are still awaiting review.
 
+## Choose how to answer
+
+For **blocking question cards**, switch to Plan mode with `/plan` before starting the interview. Codex waits at each card for your reply. Grill-me asks the model to finish its research before opening a card and to leave the card as the only pending action.
+
+To use the same question tool in Default mode, run `.\install.ps1 -EnableDefaultModeQuestions` and restart Codex. This optional switch enables the experimental `default_mode_request_user_input` feature for your entire Codex profile. Client support varies. Default mode can mark the card as nonblocking. Use Plan mode if you need a guaranteed blocking card. To undo the setting, run `codex features disable default_mode_request_user_input`.
+
+If the waiting tool is unavailable, Grill-me asks one question in chat and ends the turn. Reply when ready. It does not use a timer or treat silence as an answer.
+
 ## Start an interview
 
 In Codex Desktop, type **`/gri`**, select **`/prompts:grill-me`**, and describe your task.
@@ -46,7 +54,7 @@ The [interview skill](plugins/grill-me/skills/interview/SKILL.md) guides the con
 | Event | Behavior |
 | --- | --- |
 | `UserPromptSubmit` | Marks the interview turn. The plugin stores only a turn ID in `PLUGIN_DATA`, using a hash of the session ID as the filename. |
-| `PreToolUse` | Checks that an interactive prompt contains one question and that the first option has a label when choices are present. Blocks `apply_patch` and the edit operations listed in [hooks.json](plugins/grill-me/hooks/hooks.json). |
+| `PreToolUse` | Rejects asynchronous question calls that reach the hook. Checks for one question and a labeled first option when choices are present. Blocks `apply_patch` and the edit operations listed in [hooks.json](plugins/grill-me/hooks/hooks.json). |
 | `Stop` | Clears the marker regardless of the final wording. An interrupted turn cannot block the next one. |
 
 Shell commands and other tools retain their usual Codex permissions. Use read-only access if you need to prevent filesystem writes. If Codex falls back to plain chat, hook protection applies only to the turn that started the interview. Prefix your next reply with the command to activate it again.
