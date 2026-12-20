@@ -6,10 +6,10 @@
 
 Нужны Git, Python 3.9+ с командой `python` и локальный Codex с командами `codex plugin` и `codex app-server`. Библиотеки из pip не нужны.
 
-Клонируйте репозиторий в постоянную папку, заменив `<URL>` адресом репозитория или путём к Git bundle. Откройте PowerShell.
+Откройте PowerShell в папке, где будете хранить плагин. Codex использует этот каталог при обновлениях.
 
 ```powershell
-git clone "<URL>" grill-me
+git clone https://github.com/Whitebrim/grill-me.git
 cd grill-me
 .\install.ps1
 ```
@@ -37,7 +37,14 @@ git pull --ff-only
 if ($LASTEXITCODE -eq 0) { .\install.ps1 }
 ```
 
-Если код хуков поменялся, проверьте их повторно в Settings → Hooks. Git bundle переносит одну версию. Для последующих обновлений укажите живой репозиторий через `git remote set-url origin "<URL>"` и выполните `git fetch origin`.
+Если код хуков поменялся, проверьте их повторно в Settings → Hooks.
+
+Если вы клонировали плагин из файла Git bundle, перед первым обновлением подключите GitHub из каталога плагина.
+
+```powershell
+git remote set-url origin https://github.com/Whitebrim/grill-me.git
+git fetch origin
+```
 
 ## Что делает плагин
 
