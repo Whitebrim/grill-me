@@ -8,9 +8,31 @@ import sys
 
 START = re.compile(r"^(?:[/@$]grill-me(?::interview)?|/prompts:grill-me)(?=\s|$)", re.I)
 QUESTIONS = {"request_user_input", "mcp__message_user__request_user_input"}
-WAIT = ("Use request_user_input alone for one question with a recommendation. "
-        "Never use async questions. Wait silently for the answer. "
-        "If unavailable, ask once in the final message and end the turn.")
+SWITCH = ("Do not open a question in Default mode. Tell the user in their language "
+          "to switch to /plan and then select /prompts:grill-me via /gri. End the turn.")
+WAIT = ("Only in Plan mode, use request_user_input alone with one question and a recommendation. "
+        "Never use async questions. Wait silently for a submitted answer. "
+        "An empty response is not a choice or a cancellation.")
+
+
+def interview_mode(event):
+    # Full access reports bypassPermissions in BOTH Plan and Default. The start
+    # record carries the actual mode. Inspect only the tail at explicit invocation.
+    path = event.get("transcript_path")
+    turn = event.get("turn_id")
+    if path and turn:
+        try:
+            with open(path, "rb") as stream:
+                stream.seek(max(0, stream.seek(0, 2) - 262144))
+                for line in reversed(stream.read().splitlines()):
+                    if b'"task_started"' not in line or turn.encode() not in line:
+                        continue
+                    rec = json.loads(line).get("payload", {})
+                    if rec.get("type") == "task_started" and rec.get("turn_id") == turn:
+                        return rec.get("collaboration_mode_kind") or "unknown"
+        except (OSError, ValueError):
+            pass
+    return "plan" if event.get("permission_mode") == "plan" else "unknown"
 
 
 def valid_question(args):
@@ -44,11 +66,13 @@ def handle(event, data):
             return {}
         if START.match(text):
             data.mkdir(parents=True, exist_ok=True)
-            marker.write_text(turn, encoding="utf-8")
+            mode = interview_mode(event)
+            marker.write_text(turn + "\n" + mode, encoding="utf-8")
+            instruction = SWITCH if mode == "default" else WAIT
             return {"hookSpecificOutput": {"hookEventName": kind, "additionalContext":
-                    "Use $grill-me:interview. Read only. " + WAIT}}
+                    "Use $grill-me:interview. Read only. " + instruction}}
     try:
-        active = marker.read_text(encoding="utf-8")
+        active, _, mode = marker.read_text(encoding="utf-8").partition("\n")
     except FileNotFoundError:
         return {}
     if active != turn:
@@ -60,7 +84,9 @@ def handle(event, data):
     elif kind == "PreToolUse":
         # hooks.json selects explicit edits and question tools only.
         name = event["tool_name"]
-        if name in QUESTIONS:
+        if mode == "default":
+            reason = SWITCH
+        elif name in QUESTIONS:
             if valid_question(event.get("tool_input") or {}):
                 return {}
             reason = "Ask one question. Include a recommendation and put it first if offering options."

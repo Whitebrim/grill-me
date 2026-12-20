@@ -43,6 +43,21 @@ class Guard(unittest.TestCase):
             self.assertFalse(self.send("UserPromptSubmit", prompt=prompt))
             self.assertFalse(self.deny())
 
+    def test_full_access_is_not_a_collaboration_mode(self):
+        path = self.data / "session.jsonl"
+        question = {"questions": [{"id": "q", "question": "Choose a format?"}]}
+        for mode, other in [("default", "plan"), ("plan", "default")]:
+            records = [{"payload": {"type": "task_started", "turn_id": turn,
+                                    "collaboration_mode_kind": value}}
+                       for turn, value in [("1", mode), ("unrelated", other)]]
+            path.write_text("\n".join(map(json.dumps, records)), encoding="utf-8")
+            result = self.send("UserPromptSubmit", prompt="$grill-me:interview Topic",
+                               transcript_path=str(path), permission_mode="bypassPermissions")
+            self.assertEqual(self.deny("request_user_input", question), mode == "default")
+            self.assertEqual("/plan" in result["additionalContext"], mode == "default")
+            self.assertFalse(self.deny("request_user_input", question, session="other"))
+            self.send("Stop")
+
     def test_read_tools_and_edits(self):
         self.send("UserPromptSubmit", prompt="/grill-me")
         for tool in ["Bash", "exec_command", "mcp__unity__read_scene", "mcp__files__list"]:

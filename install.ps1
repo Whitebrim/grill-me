@@ -1,6 +1,4 @@
 # Run from a permanent checkout. Re-running after git pull updates the plugin.
-param([switch]$EnableDefaultModeQuestions)
-
 $ErrorActionPreference = 'Stop'
 $root = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
 $promptPath = Join-Path $root 'prompts/grill-me.md'
@@ -42,10 +40,6 @@ if ($plugin.version -ne $manifest.version) { throw 'Plugin version mismatch.' }
 
 New-Item -ItemType Directory -Force -Path (Split-Path $promptPath) | Out-Null
 Copy-Item -LiteralPath $source -Destination $promptPath -Force
-if ($EnableDefaultModeQuestions) {
-    & codex features enable default_mode_request_user_input
-    if ($LASTEXITCODE) { throw 'Default mode questions unavailable. Use Plan mode instead.' }
-}
 & $python -I -S "$PSScriptRoot/check.py"
 if ($LASTEXITCODE) { throw 'Codex integration check failed.' }
-Write-Host "Grill-me $($plugin.version) installed. Restart Codex Desktop and type /gri."
+Write-Host "Grill-me $($plugin.version) installed. Restart Codex Desktop, select /plan, then type /gri."
