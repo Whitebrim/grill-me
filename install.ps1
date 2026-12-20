@@ -19,7 +19,12 @@ function Invoke-GrillCodex {
 if (Test-Path -LiteralPath $promptPath) {
     $current = [IO.File]::ReadAllText($promptPath).Trim().Replace("`r", '')
     $expected = [IO.File]::ReadAllText($source).Trim().Replace("`r", '')
-    if ($current -notin @($expected, $expected.Replace('$grill-me:interview', '$grill-me'))) {
+    # Versions 1.0 and 1.1.0 shipped the same localized description with different targets.
+    $legacy = $current.Replace('$grill-me:interview', '$grill-me')
+    $bytes = [IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes($legacy))
+    try { $digest = (Get-FileHash -InputStream $bytes -Algorithm SHA256).Hash }
+    finally { $bytes.Dispose() }
+    if ($current -cne $expected -and $digest -ne 'B76F0849F7E01A8B15989E03C8A98911CD214FCC370B54FDBACC9F5428A2B02A') {
         throw "Custom command exists. Back it up first: $promptPath"
     }
 }

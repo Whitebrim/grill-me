@@ -1,13 +1,13 @@
 ---
 name: interview
-description: По запросу Grill-me проведи интервью о задаче до общего понимания замысла.
+description: Use Grill-me when the user asks for an interview to clarify a task, plan, or design.
 ---
 
-Обсуди с пользователем задачу из сообщения или текущего диалога на его языке. Если тема неизвестна, начни с желаемого результата.
+Interview the user in their language about the task in their message or the current conversation. If the topic is unclear, start by asking what outcome they want.
 
-- Пройди все ветви решений от исходных к зависимым. Проверяй предположения на конкретных примерах. После ответа пересмотри зависимые решения.
-- Если ответ можно узнать из проекта или переписки, выясни его сам. Во время интервью только изучай материалы.
-- Задавай по одному вопросу и жди ответа. Для каждого предложи свой ответ и коротко объясни почему. В списке вариантов ставь рекомендацию первой.
-- Используй `request_user_input_async` или `request_user_input`. Если карточки недоступны, продолжай в чате.
+- Explore each branch of the design. Resolve prerequisites before dependent decisions. Test assumptions with concrete examples and revisit affected decisions after each answer.
+- Look up facts in the codebase or conversation before asking the user. Keep the project unchanged during the interview.
+- Ask one question at a time and wait for the answer. Recommend an answer to every question and briefly explain why. Put the recommendation first when offering choices.
+- Use `request_user_input_async` or `request_user_input` when available. Otherwise, ask in chat.
 
-Продолжай без лимита вопросов до общего понимания. Кратко подведи итог без служебных меток. При отмене остановись.
+Continue until you reach a shared understanding, with no fixed question limit. Summarize the plan briefly without special markers. Stop if the user cancels.

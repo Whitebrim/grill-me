@@ -33,13 +33,13 @@ class Guard(unittest.TestCase):
         self.assertEqual(body, "$grill-me:interview")
         for start in [body, "/grill-me", "/prompts:grill-me", "$grill-me",
                       "[$grill-me:interview](C:/My Plugins/interview/SKILL.md)"]:
-            self.assertTrue(self.send("UserPromptSubmit", prompt=start + "\nТема"))
+            self.assertTrue(self.send("UserPromptSubmit", prompt=start + "\nTopic"))
             self.assertTrue(self.deny())
-            self.send("Stop", last_assistant_message="План согласован.")
+            self.send("Stop", last_assistant_message="Plan agreed.")
             self.assertFalse(self.deny())
 
     def test_non_interview(self):
-        for prompt in ["Объясни /grill-me", "$grill-me-extra", "Новая задача"]:
+        for prompt in ["Explain /grill-me", "$grill-me-extra", "New task"]:
             self.assertFalse(self.send("UserPromptSubmit", prompt=prompt))
             self.assertFalse(self.deny())
 
@@ -53,7 +53,7 @@ class Guard(unittest.TestCase):
 
     def test_questions(self):
         self.send("UserPromptSubmit", prompt="/grill-me")
-        question = {"title": "Формат?", "options": ["JSON", "CSV"]}
+        question = {"title": "Which format?", "options": ["JSON", "CSV"]}
         for _ in range(100):
             self.assertFalse(self.deny("request_user_input_async", {"questions": [question]}))
         for bad in [[], [question, question], [{}], [{"title": "Q", "options": ["", "B"]}]]:
@@ -63,12 +63,12 @@ class Guard(unittest.TestCase):
     def test_interruption_and_cancellation(self):
         self.send("UserPromptSubmit", prompt="/grill-me")
         self.assertFalse(self.deny(turn="2"))
-        self.send("UserPromptSubmit", turn="2", prompt="Следующая задача")
+        self.send("UserPromptSubmit", turn="2", prompt="Next task")
         self.assertFalse(list(self.data.iterdir()))
         self.send("UserPromptSubmit", turn="3", prompt="/grill-me")
         self.send("Stop", turn="1")
         self.assertTrue(self.deny(turn="3"))
-        self.send("UserPromptSubmit", turn="3", prompt="стоп")
+        self.send("UserPromptSubmit", turn="3", prompt="stop")
         self.assertFalse(self.deny(turn="3"))
 
 

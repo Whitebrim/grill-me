@@ -1,12 +1,12 @@
 {
   "name": "grill-me",
-  "version": "1.1.0",
-  "description": "Согласовать замысел через интервью по одному вопросу за раз.",
+  "version": "1.1.1",
+  "description": "A Codex plugin that turns rough ideas into concrete plans by checking your codebase and asking one focused question at a time.",
   "skills": "./skills/",
   "hooks": "./hooks/hooks.json",
   "interface": {
     "displayName": "grill-me",
-    "shortDescription": "Разобрать задачу по одному вопросу за раз",
+    "shortDescription": "Refine a plan one question at a time",
     "category": "Developer Tools",
     "defaultPrompt": [
       "$grill-me:interview"

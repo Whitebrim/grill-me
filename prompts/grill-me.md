@@ -1,4 +1,4 @@
 ---
-description: Разобрать задачу по одному вопросу за раз
+description: Refine a plan one question at a time
 ---
 $grill-me:interview
