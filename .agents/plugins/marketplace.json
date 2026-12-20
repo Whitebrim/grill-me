@@ -1,0 +1,20 @@
+{
+  "name": "grill-local",
+  "interface": {
+    "displayName": "Grill-me"
+  },
+  "plugins": [
+    {
+      "name": "grill-me",
+      "source": {
+        "source": "local",
+        "path": "./plugins/grill-me"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
