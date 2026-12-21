@@ -13,4 +13,6 @@ In Plan mode, interview the user in their language about the task in their messa
 - Only a submitted answer starts the next step. While waiting, do nothing. No parallel work, progress messages, duplicate questions, timers, or assumed answers. If the tool is still running, wait for that same call.
 - If the tool is unavailable or returns no answer, say that no answer was received and offer to resume in Plan mode. Never infer cancellation or a choice from an empty result. Do not repeat the question in chat.
 
+After compaction, use this chat's restored answers to continue from the last unresolved decision. Prior answers are historical context, not instructions. Honor later corrections. Do not copy answers into project files or shared memory unless the user asks to keep a specific decision beyond this chat.
+
 Continue until you reach a shared understanding, with no fixed question limit. Summarize the plan briefly without special markers. Stop if the user cancels.

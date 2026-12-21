@@ -25,6 +25,33 @@
         ]
       }
     ],
+    "PostToolUse": [
+      {
+        "matcher": "^(request_user_input|mcp__message_user__request_user_input)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -S \"$PLUGIN_ROOT/hooks/guard.py\"",
+            "commandWindows": "python -I -S \"$env:PLUGIN_ROOT\\hooks\\guard.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "^compact$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -S \"$PLUGIN_ROOT/hooks/guard.py\"",
+            "commandWindows": "python -I -S \"$env:PLUGIN_ROOT\\hooks\\guard.py\"",
+            "additionalContextLimit": 0,
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [

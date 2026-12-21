@@ -47,8 +47,9 @@ if __name__ == "__main__":
         skills, hooks = listing("skills", 2), listing("hooks", 3)
         if [s["name"] for s in skills] != ["grill-me:interview"]:
             raise SystemExit("Codex did not load grill-me:interview")
-        if sorted(h["eventName"] for h in hooks) != ["preToolUse", "stop", "userPromptSubmit"]:
-            raise SystemExit("Codex did not register all three hooks")
+        expected = ["postToolUse", "preToolUse", "sessionStart", "stop", "userPromptSubmit"]
+        if sorted(h["eventName"] for h in hooks) != expected:
+            raise SystemExit("Codex did not register all five hooks")
         for hook in hooks:
             print(hook["eventName"], hook["trustStatus"])
         if any(h["trustStatus"] != "trusted" for h in hooks):

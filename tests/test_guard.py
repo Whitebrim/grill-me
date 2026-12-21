@@ -99,6 +99,74 @@ class Guard(unittest.TestCase):
         self.send("UserPromptSubmit", turn="3", prompt="stop")
         self.assertFalse(self.deny(turn="3"))
 
+    def answer(self, text="Walk via the café", secret=False, **fields):
+        question = {"id": "route", "question": "How to reach the capital?", "isSecret": secret}
+        response = {"answers": {"route": {"answers": [text]}}}
+        self.send("PostToolUse", tool_name="request_user_input", tool_input={"questions": [question]},
+                  tool_response=json.dumps(response), **fields)
+
+    def compact(self, **fields):
+        return self.send("SessionStart", source="compact", **fields).get("additionalContext", "")
+
+    def test_restore_during_and_after_interview(self):
+        self.send("UserPromptSubmit", prompt="/grill-me", permission_mode="plan")
+        self.answer()
+        self.assertIn("Walk via the café", self.compact())
+        self.answer("On foot\nwith a guide")
+        self.send("Stop")
+        context = self.compact(turn="2")
+        self.assertIn("How to reach the capital?", context)
+        self.assertIn("On foot\\nwith a guide", context)
+        self.assertEqual(context.count("Walk via the café"), 1)
+        self.assertEqual(context, self.compact(turn="3"))
+        self.assertFalse(self.deny(turn="2"))
+
+    def test_isolation_in_one_workspace(self):
+        self.send("UserPromptSubmit", prompt="/grill-me", permission_mode="plan")
+        self.answer("first")
+        self.send("UserPromptSubmit", prompt="/grill-me", session="b", permission_mode="plan")
+        self.answer("second", session="b")
+        self.answer("child answer", agent_id="child")
+        self.assertNotIn("second", self.compact())
+        self.assertNotIn("child answer", self.compact())
+        self.assertNotIn('"first"', self.compact(session="b"))
+        self.assertIn("second", self.compact(session="b"))
+        for source in ("startup", "resume", "fork", "clear"):
+            self.assertFalse(self.send("SessionStart", source=source))
+        self.assertFalse(self.compact(agent_id="child"))
+        self.assertFalse(self.compact(session=""))
+        transcript = self.data / "other.jsonl"
+        transcript.write_text(json.dumps({"type": "session_meta", "payload": {"id": "b"}}))
+        self.assertFalse(self.compact(transcript_path=str(transcript)))
+
+    def test_no_capture_outside_interview_or_without_an_answer(self):
+        self.answer("unrelated")
+        self.send("UserPromptSubmit", prompt="/grill-me", permission_mode="plan")
+        self.answer("secret", secret=True)
+        self.answer("  ")
+        self.answer("unrelated", turn="2")
+        for response in ['{"answers":{}}', {}, "cancel", None]:
+            self.send("PostToolUse", tool_name="request_user_input", tool_response=response,
+                      tool_input={"questions": [{"id": "x", "question": "ignored"}]})
+        self.send("Stop")
+        self.answer("late")
+        self.assertFalse(self.compact())
+        self.assertFalse((self.data / "interviews").exists())
+
+    def test_long_history_is_complete_on_disk_but_bounded_in_context(self):
+        self.send("UserPromptSubmit", prompt="/grill-me", permission_mode="plan")
+        self.answer("oldest")
+        self.answer("x" * 25000)
+        self.answer("newest")
+        path, = (self.data / "interviews").glob("*.jsonl")
+        context = self.compact()
+        self.assertIn("newest", context)
+        self.assertIn(str(path), context)
+        self.assertLess(len(context), 25000)
+        records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(records), 3)
+        self.assertEqual(records[0]["answers"], ["oldest"])
+
 
 if __name__ == "__main__":
     unittest.main()
